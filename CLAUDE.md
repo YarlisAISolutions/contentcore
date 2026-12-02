@@ -1,6 +1,6 @@
-# CLAUDE.md: contentcore
+# contentcore
 
-ContentCore: schema-driven content for React. A bun monorepo with two public npm packages under the `@contentcore` org (MIT):
+ContentCore: schema-driven content for React. A Bun 1.4.0 monorepo (`packageManager`; Node.js 20 or later per `engines`) with three public npm packages under the `@contentcore` org (MIT):
 
 - `packages/core`: `@contentcore/core`. No React and no runtime dependencies, so it must stay server-safe.
 - `packages/react`: `@contentcore/react`. Its build adds `"use client"`, and it re-exports core.
@@ -23,7 +23,10 @@ bun run check            # build → typecheck → bun test → verify-pack (pub
 bun run verify:browsers  # Chromium/Firefox/WebKit via Playwright
 bun run verify:next      # Next.js build + start
 bun run bench
+bun run verify:all       # check + verify:browsers + verify:next (before a release)
 ```
+
+`verify-pack` runs Deno only when `deno` is on the PATH. CI (`.github/workflows/ci.yml`, every pull request and push to `main`) runs `check`, a build + `bun test` + `verify-pack --runtimes=node,bun` matrix on Ubuntu, macOS and Windows with Node 20, 22 and 24, the tests against React 18.3, `verify:browsers` and `verify:next`.
 
 ## Rules
 
@@ -34,6 +37,8 @@ bun run bench
 - Keep the defaults for cache, retries and timeouts documented in `packages/react/README.md` and in sync with the code.
 
 ## Release
+
+There is no release workflow; a person publishes by hand.
 
 1. Bump the version in all three `packages/*/package.json`.
    - Also bump core's range in react's dependencies, and the `@contentcore/react` peer range in the editor.

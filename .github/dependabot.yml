@@ -1,0 +1,31 @@
+# Dependabot: security fixes and monthly version bumps (fewer CI runs). Actions are pinned to
+# commit SHAs; Dependabot keeps the SHA and its `# vN` comment current.
+# `examples/*` are not listed: they are not workspaces, have no lockfile and are installed fresh
+# in CI against the packed tarballs; their `@contentcore/*` ranges are bumped by hand at release.
+version: 2
+# Every version update below lands in ONE pull request a month (the `dependencies` group
+# spans all ecosystems), so CI runs once per repo instead of once per ecosystem and per
+# major. Security updates still open their own PRs as soon as an advisory lands.
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(deps)
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
+
+  - package-ecosystem: bun
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: dependencies
+    # tsup builds the type declarations (`dts: true` in every package) through TypeScript's
+    # JavaScript compiler API, which TypeScript 7 does not have (the same ignore as
+    # component-builder); revisit when tsup supports it.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]

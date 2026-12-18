@@ -3,7 +3,8 @@ name: release
 # Publishes @contentcore/core, @contentcore/react and @contentcore/editor (in that order) when a
 # packages/*/package.json carries a version npm doesn't have yet. Bump the versions in a PR;
 # merging it publishes. No NPM_TOKEN: npm trusted publishing (OIDC). Each package has a trusted
-# publisher on npmjs.com for YarlisAISolutions/contentcore, workflow release.yml, no environment.
+# publisher on npmjs.com for YarlisAISolutions/contentcore, workflow release.yml, no environment,
+# with "Allow npm publish" enabled (new trusted publishers default to staged publishing only).
 # The repository is public, so every publish carries provenance.
 
 on:
@@ -82,5 +83,6 @@ jobs:
             fi
             test -d "$dir/dist" || { echo "::error::$dir/dist is missing"; exit 1; }
             echo "Publishing $name@$version"
+            # Direct publish requires "Allow npm publish" on each package's trusted publisher.
             (cd "$dir" && npm publish --access public --provenance)
           done

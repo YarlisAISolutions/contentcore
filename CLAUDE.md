@@ -45,5 +45,5 @@ Releases publish from CI: bump the versions in a PR and merging it publishes the
    - Also bump the example ranges.
    - Update `CHANGELOG.md`.
 2. Run `bun run verify:all`, and make sure every CI job is green.
-3. Merge the PR. `.github/workflows/release.yml` builds, then publishes core, react and editor (in that order) through npm trusted publishing (OIDC, with provenance), skipping any version already on npm. There is no npm token: each package has a trusted publisher on npmjs.com for this repo and `release.yml`, with no environment.
+3. Merge the PR. `.github/workflows/release.yml` builds, then publishes core, react and editor (in that order) through npm trusted publishing (OIDC, with provenance), skipping any version already on npm. There is no npm token: each package has a trusted publisher on npmjs.com for this repo and `release.yml`, with no environment and "Allow npm publish" enabled (new trusted publishers default to `npm stage publish` only, and expire if unused for two days).
 4. Tag `v<version>` and push.

@@ -38,14 +38,12 @@ bun run verify:all       # check + verify:browsers + verify:next (before a relea
 
 ## Release
 
-There is no release workflow; a person publishes by hand.
+Releases publish from CI: bump the versions in a PR and merging it publishes them.
 
 1. Bump the version in all three `packages/*/package.json`.
    - Also bump core's range in react's dependencies, and the `@contentcore/react` peer range in the editor.
    - Also bump the example ranges.
    - Update `CHANGELOG.md`.
 2. Run `bun run verify:all`, and make sure every CI job is green.
-3. Publish core, then react, then editor: `npm publish --access public` in each package directory.
-   - The npm token is the contentcore org token (user `yarlis1410`).
-   - Load it from Keep into the `NPM_TOKEN` env var with a temporary userconfig. Never commit an `.npmrc`.
+3. Merge the PR. `.github/workflows/release.yml` builds, then publishes core, react and editor (in that order) through npm trusted publishing (OIDC, with provenance), skipping any version already on npm. There is no npm token: each package has a trusted publisher on npmjs.com for this repo and `release.yml`, with no environment.
 4. Tag `v<version>` and push.

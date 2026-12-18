@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-17)
+
+- First release through npm trusted publishing (OIDC); no code change.
+
 ## 0.2.0 (2026-11-17)
 
 - **New package: `@contentcore/editor` (ContentCore Studio).** A UI to manage and edit pages:

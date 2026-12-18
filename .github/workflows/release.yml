@@ -22,6 +22,9 @@ concurrency:
 jobs:
   # Builds and tests without an OIDC token; the publish job gets only the built files.
   build:
+    # Publish only from main: workflow_dispatch can run on any branch, and the trusted publisher
+    # has no environment to restrict it. publish needs this job, so it is skipped too.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,6 +41,8 @@ jobs:
       - run: bun run build
       - run: bun run typecheck
       - run: bun test
+      # The packed tarballs: publint, attw, ESM/CJS on Node and Bun, examples, edge runtime.
+      - run: bun run verify:pack
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

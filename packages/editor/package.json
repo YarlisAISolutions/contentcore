@@ -1,6 +1,6 @@
 {
   "name": "@contentcore/editor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "ContentCore Studio: a React UI to manage and edit ContentCore pages: page list, block editing with schema-driven forms, rich text, live validation and preview, for static (JSON) and API content.",
   "license": "MIT",
   "repository": {
@@ -55,11 +55,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@contentcore/react": "^0.2.0",
+    "@contentcore/react": "^0.2.1",
     "react": ">=18.2.0",
     "react-dom": ">=18.2.0"
   },
   "devDependencies": {
-    "@contentcore/react": "^0.2.0"
+    "@contentcore/react": "^0.2.1"
   }
 }

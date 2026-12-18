@@ -1,6 +1,6 @@
 {
   "name": "@contentcore/core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Framework-agnostic ContentCore: page documents, validation, migrations, cached and highly available sources, content stores and a content API handler.",
   "license": "MIT",
   "repository": {

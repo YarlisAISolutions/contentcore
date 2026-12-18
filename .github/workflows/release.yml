@@ -1,0 +1,86 @@
+name: release
+
+# Publishes @contentcore/core, @contentcore/react and @contentcore/editor (in that order) when a
+# packages/*/package.json carries a version npm doesn't have yet. Bump the versions in a PR;
+# merging it publishes. No NPM_TOKEN: npm trusted publishing (OIDC). Each package has a trusted
+# publisher on npmjs.com for YarlisAISolutions/contentcore, workflow release.yml, no environment.
+# The repository is public, so every publish carries provenance.
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/*/package.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Builds and tests without an OIDC token; the publish job gets only the built files.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.1
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run typecheck
+      - run: bun test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: packages/*/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    # GitHub-hosted: npm trusted publishing only accepts OIDC tokens from GitHub-hosted runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: packages
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.1
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@11.5.1
+      - name: Publish what npm doesn't have yet
+        run: |
+          set -euo pipefail
+          # Dependency order: react depends on core, editor on react.
+          for pkg in core react editor; do
+            dir="packages/$pkg"
+            if [ "$(node -p "require('./$dir/package.json').private === true")" = true ]; then
+              echo "$dir is private; skipping"; continue
+            fi
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already on npm"; continue
+            fi
+            test -d "$dir/dist" || { echo "::error::$dir/dist is missing"; exit 1; }
+            echo "Publishing $name@$version"
+            (cd "$dir" && npm publish --access public --provenance)
+          done

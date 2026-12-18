@@ -65,7 +65,7 @@ jobs:
         with:
           node-version: 24.22.1
       # Trusted publishing needs npm >= 11.5.1.
-      - run: npm install -g npm@11.5.1
+      - run: npm install -g npm@^11.5.1 # trusted publishing needs 11.5.1+; ^ avoids downgrading Node 24's bundled npm
       - name: Publish what npm doesn't have yet
         run: |
           set -euo pipefail
